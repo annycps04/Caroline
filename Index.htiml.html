@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verona - Assistente Virtual de RH</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Playfair Display (Elegância clássica) e Inter (Leitura limpa) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Paleta e Variáveis Verona */
+        :root {
+            --leather-dark: #2A180D;
+            --leather-main: #3B2314;
+            --leather-light: #52321E;
+            --ivory-bg: #F7F2EB;
+            --champagne-card: #EFE6D8;
+            --caramel-accent: #8C5A2B;
+            --gold-stitch: #C59B27;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--ivory-bg);
+            color: var(--leather-dark);
+        }
+
+        .font-brand {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Textura sutil de couro legítimo via CSS */
+        .leather-texture {
+            background-color: #3B2314;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+                radial-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 0),
+                linear-gradient(135deg, rgba(42, 24, 13, 0.92) 0%, rgba(59, 35, 20, 0.96) 50%, rgba(36, 20, 10, 0.98) 100%);
+            background-size: 16px 16px, 24px 24px, 100% 100%;
+            background-position: 0 0, 8px 8px, 0 0;
+        }
+
+        /* Textura sutil de pergaminho/couro claro */
+        .ivory-texture {
+            background-color: #F7F2EB;
+            background-image: radial-gradient(rgba(140, 90, 43, 0.06) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        /* Efeito de Pesponto (Costura de Couro) */
+        .leather-stitch-border {
+            border: 1.5px dashed rgba(197, 155, 39, 0.55);
+        }
+
+        .leather-stitch-bottom {
+            border-bottom: 2px dashed rgba(197, 155, 39, 0.5);
+        }
+
+        .leather-stitch-card {
+            border: 1px dashed rgba(140, 90, 43, 0.45);
+        }
+
+        /* Barra de rolagem personalizada elegante */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EFE6D8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8C5A2B;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B2314;
+        }
+
+        /* Animação suave de entrada das mensagens */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .message-anim {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+
+        /* Animação de digitação (3 pontinhos) */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden ivory-texture selection:bg-[#8C5A2B] selection:text-[#F7F2EB]">
+
+    <!-- CABEÇALHO PRINCIPAL (ESTILO COURO ARTESANAL) -->
+    <header class="leather-texture text-[#F7F2EB] shadow-lg z-20 shrink-0">
+        <div class="leather-stitch-bottom px-4 py-3 sm:px-6 flex items-center justify-between gap-2">
+            <!-- Esquerda: Botão Menu Mobile + Identidade Verona -->
+            <div class="flex items-center gap-3">
+                <button id="toggleSidebarBtn" class="lg:hidden p-2 rounded-lg bg-[#2A180D]/80 text-[#EFE6D8] border border-[#C59B27]/40 hover:bg-[#52321E] transition" aria-label="Abrir Perguntas Frequentes">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+
+                <!-- Ícone Emblema Verona -->
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#8C5A2B] to-[#2A180D] p-0.5 shadow-md flex items-center justify-center shrink-0">
+                    <div class="w-full h-full rounded-[10px] leather-stitch-border flex items-center justify-center bg-[#2A180D]/60">
+                        <i class="fa-solid fa-briefcase text-[#D4AF37] text-lg sm:text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- Título e Status -->
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-brand text-lg sm:text-xl font-bold tracking-wide text-[#F7F2EB]">
+                            Verona <span class="font-normal text-[#D4AF37]">|</span> Assistente de RH
+                        </h1>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#2A180D]/90 text-[#EFE6D8] border border-[#C59B27]/40">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Online
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#EFE6D8]/80 hidden sm:block">
+                        Excelência artesanal em couro &amp; cuidado com nossos colaboradores
+                    </p>
+                </div>
+            </div>
+
+            <!-- Direita: Botão Ver Código Python & Canva -->
+            <div class="flex items-center gap-2">
+                <button id="clearChatBtn" title="Limpar conversa" class="p-2.5 rounded-xl bg-[#2A180D]/70 hover:bg-[#52321E] text-[#EFE6D8] border border-[#C59B27]/30 transition text-xs sm:text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">Reiniciar</span>
+                </button>
+                <button id="openPythonModalBtn" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#8C5A2B] to-[#6E441E] hover:from-[#9E6733] hover:to-[#7D4E23] text-[#F7F2EB] font-medium text-xs sm:text-sm shadow-md border border-[#D4AF37]/50 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-brands fa-python text-base text-[#FDE68A]"></i>
+                    <span>Ver Código Python</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CORPO PRINCIPAL: BARRA LATERAL (FAQ) + ÁREA DO CHAT -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- OVERLAY MOBILE PARA SIDEBAR -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- BARRA LATERAL: PERGUNTAS FREQUENTES (15 PERGUNTAS EXATAS) -->
+        <aside id="faqSidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-80 sm:w-88 bg-[#EFE6D8] border-r border-[#8C5A2B]/25 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none">
+            <!-- Topo da Sidebar -->
+            <div class="p-4 bg-[#E6D9C6] border-b border-[#8C5A2B]/20 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-[#8C5A2B]"></i>
+                    <h2 class="font-brand font-bold text-[#2A180D] text-base">Perguntas Frequentes (FAQ)</h2>
+                </div>
+                <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-[#3B2314] hover:bg-[#D8C7AF]">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Filtro rápido de FAQ -->
+            <div class="p-3 border-b border-[#8C5A2B]/15 bg-[#F7F2EB]/60">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#8C5A2B]"></i>
+                    <input type="text" id="faqSearchInput" placeholder="Filtrar perguntas de RH..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#F7F2EB] border border-[#8C5A2B]/30 text-[#2A180D] placeholder-[#8C5A2B]/60 focus:outline-none focus:border-[#8C5A2B]">
+                </div>
+                <p class="text-[11px] text-[#52321E] mt-1.5 px-0.5">
+                    Clique em qualquer pergunta abaixo para enviar ao assistente:
+                </p>
+            </div>
+
+            <!-- Lista de 15 Perguntas Clicáveis -->
+            <div id="faqListContainer" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- Preenchido via JS com as 15 perguntas exatas -->
+            </div>
+
+            <!-- Rodapé Institucional Verona na Sidebar -->
+            <div class="p-3 bg-[#E6D9C6]/70 border-t border-[#8C5A2B]/20 text-[11px] text-[#52321E] flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced text-[#8C5A2B] text-sm"></i>
+                <span>Dúvidas extras são respondidas com base na <strong>CLT</strong>, <strong>Gov.br</strong> e <strong>Sólides</strong>.</span>
+            </div>
+        </aside>
+
+        <!-- ÁREA PRINCIPAL DO CHATBOT -->
+        <main class="flex-1 flex flex-col min-w-0 ivory-texture">
+
+            <!-- Banner Informativo Discreto -->
+            <div class="bg-[#EFE6D8]/90 border-b border-[#8C5A2B]/20 px-4 py-2 text-xs text-[#3B2314] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 truncate">
+                    <span class="px-2 py-0.5 rounded bg-[#3B2314] text-[#F7F2EB] font-medium text-[10px] uppercase tracking-wider shrink-0">RH Verona</span>
+                    <span class="truncate">Experimente dizer <strong>"Olá"</strong> ou escolha uma dúvida no painel ao lado.</span>
+                </div>
+                <button id="quickHelloBtn" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#8C5A2B]/15 hover:bg-[#8C5A2B]/25 text-[#3B2314] font-semibold transition cursor-pointer">
+                    Dizer "Olá" 👋
+                </button>
+            </div>
+
+            <!-- Container de Mensagens -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                <!-- Mensagem Inicial de Boas-Vindas Visual -->
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-[#EFE6D8] leather-stitch-card rounded-2xl p-4 sm:p-5 shadow-xs text-center space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-full leather-texture flex items-center justify-center text-[#D4AF37] shadow-sm border border-[#C59B27]/50">
+                            <i class="fa-solid fa-shoe-prints text-lg -rotate-12"></i>
+                        </div>
+                        <h3 class="font-brand font-bold text-lg text-[#2A180D]">Canal Direto com o RH da Verona</h3>
+                        <p class="text-xs sm:text-sm text-[#52321E] max-w-xl mx-auto leading-relaxed">
+                            Bem-vindo ao portal de atendimento ao colaborador da <strong>Verona Couros &amp; Calçados</strong>. 
+                            Tire suas dúvidas sobre processos internos, benefícios, plano de carreira ou legislação trabalhista (CLT).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Input (Rodapé do Chat) -->
+            <div class="p-3 sm:p-4 bg-[#EFE6D8] border-t border-[#8C5A2B]/25 shrink-0">
+                <form id="chatForm" class="max-w-4xl mx-auto flex items-end gap-2 sm:gap-3">
+                    <div class="flex-1 relative">
+                        <textarea 
+                            id="userInput" 
+                            rows="1" 
+                            placeholder="Digite 'Olá' ou faça sua pergunta sobre RH..." 
+                            class="w-full px-4 py-3 pr-10 rounded-2xl bg-[#F7F2EB] border-2 border-[#8C5A2B]/35 text-[#2A180D] placeholder-[#8C5A2B]/60 text-sm focus:outline-none focus:border-[#3B2314] resize-none max-h-32 shadow-inner transition"
+                        ></textarea>
+                    </div>
+                    <button 
+                        type="submit" 
+                        id="sendBtn"
+                        class="px-5 py-3 rounded-2xl leather-texture text-[#F7F2EB] font-medium text-sm shadow-md hover:opacity-95 active:scale-98 transition flex items-center gap-2 border border-[#C59B27]/50 cursor-pointer shrink-0"
+                    >
+                        <span class="hidden sm:inline">Enviar</span>
+                        <i class="fa-solid fa-paper-plane text-[#D4AF37]"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: CÓDIGO PYTHON + INSTRUÇÕES CANVA -->
+    <div id="pythonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs">
+        <div class="bg-[#F7F2EB] border-2 border-[#8C5A2B] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Cabeçalho do Modal -->
+            <div class="leather-texture text-[#F7F2EB] px-5 py-4 flex items-center justify-between leather-stitch-bottom">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-brands fa-python text-2xl text-[#FDE68A]"></i>
+                    <div>
+                        <h3 class="font-brand font-bold text-lg">Implementação em Python &amp; Integração Canva</h3>
+                        <p class="text-xs text-[#EFE6D8]/80">Código completo com Streamlit + Google GenAI e guia de incorporação</p>
+                    </div>
+                </div>
+                <button id="closePythonModalBtn" class="p-2 rounded-xl bg-[#2A180D]/80 hover:bg-[#52321E] text-[#F7F2EB] transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Conteúdo Rolável do Modal -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5">
+                
+                <!-- Card de Instruções para o Canva -->
+                <div class="bg-[#EFE6D8] leather-stitch-card rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center gap-2 text-[#3B2314] font-bold text-sm">
+                        <i class="fa-solid fa-palette text-[#8C5A2B] text-base"></i>
+                        <span>Como incorporar este Chatbot no Canva (Passo a Passo):</span>
+                    </div>
+                    <ol class="list-decimal list-inside text-xs sm:text-sm text-[#2A180D] space-y-1.5 leading-relaxed">
+                        <li>Publique este aplicativo web (ou o app Streamlit Python hospedado gratuitamente no <strong>Streamlit Community Cloud</strong>) para obter uma URL pública (ex.: <code class="bg-[#F7F2EB] px-1.5 py-0.5 rounded border border-[#8C5A2B]/30">https://verona-rh.streamlit.app</code>).</li>
+                        <li>Abra o seu projeto/apresentação no <strong>Canva</strong>.</li>
+                        <li>No menu lateral esquerdo do Canva, clique em <strong>Apps</strong> e pesquise por <strong>"Incorporar"</strong> (ou <em>Embed</em>).</li>
+                        <li>Cole o link público do chatbot no campo indicado e clique em <strong>Adicionar ao design</strong>.</li>
+                        <li>Redimensione a janela interativa do chatbot na página do Canva e compartilhe o link do Canva para acesso de qualquer lugar!</li>
+                    </ol>
+                </div>
+
+                <!-- Bloco de Código Python -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#3B2314] flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-code text-[#8C5A2B]"></i>
+                            app_verona_rh.py (Python + Streamlit + Gemini)
+                        </span>
+                        <button id="copyPythonBtn" class="px-3 py-1.5 rounded-lg bg-[#3B2314] hover:bg-[#52321E] text-[#F7F2EB] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copyBtnText">Copiar Código</span>
+                        </button>
+                    </div>
+                    <pre class="bg-[#1E120A] text-[#F7F2EB] p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-[#8C5A2B]/50 font-mono"><code id="pythonCodeBlock">import os
+import re
+import unicodedata
+import streamlit as st
+from google import genai
+from google.genai import types
+
+# ==============================================================================
+# CONFIGURAÇÃO DA PÁGINA E IDENTIDADE VISUAL VERONA (COURO & MARFIM)
+# ==============================================================================
+st.set_page_config(
+    page_title="Verona - Assistente de RH",
+    page_icon="💼",
+    layout="wide"
+)
+
+# CSS Customizado com texturas de couro, paleta marrom/champagne e pespontos
+st.markdown("""
+&lt;style&gt;
+    .stApp {
+        background-color: #F7F2EB;
+        color: #2A180D;
+    }
+    .verona-header {
+        background: linear-gradient(135deg, #2A180D 0%, #3B2314 60%, #24140A 100%);
+        color: #F7F2EB;
+        padding: 1.2rem 1.5rem;
+        border-radius: 14px;
+        border: 1.5px dashed rgba(197, 155, 39, 0.65);
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px rgba(42, 24, 13, 0.2);
+    }
+    [data-testid="stSidebar"] {
+        background-color: #EFE6D8;
+        border-right: 1px solid rgba(140, 90, 43, 0.3);
+    }
+&lt;/style&gt;
+""", unsafe_allow_html=True)
+
+# ==============================================================================
+# BASE DE CONHECIMENTO OFICIAL DA VERONA (15 PERGUNTAS PRÉ-PRONTAS)
+# ==============================================================================
+FAQ_VERONA = {
+    "O que é um plano de carreira?": 
+        "É uma estrutura organizada que define os caminhos possíveis para o crescimento do colaborador dentro do setor ou da empresa.",
+    "Para que serve o Endomarketing?": 
+        "O endomarketing serve para conectar, engajar e alinhar os colaboradores com a cultura da empresa.",
+    "O que representa a Cultura Organizacional de uma empresa?": 
+        "Representa o DNA da empresa, moldando o ambiente de trabalho, decisões, valores, práticas e a inovação.",
+    "O que caracteriza uma organização como empresa?": 
+        "Uma empresa é caracterizada pela atividade econômica-social organizada para produzir bens e serviços.",
+    "Para que serve um Organograma?": 
+        "Serve para dar visibilidade à estrutura de uma empresa, mostrando como os setores se conectam.",
+    "O que são Missão, Visão e Valores?": 
+        "Missão: a razão de existir, explica o que a empresa faz hoje.\n"
+        "Visão: onde ela quer chegar, descreve o objetivo e metas para alcançar nos próximos anos.\n"
+        "Valores: DNA da empresa, crenças, atitudes e padrões éticos.",
+    "O que são desenhos de cargo?": 
+        "Desenho de cargos é a descrição detalhada de tudo que envolve uma função dentro da empresa, o que o profissional faz, como faz e com que ferramentas faz.",
+    "O que o Desenho de Cargo dirá para o funcionário?": 
+        "Descreve a função dele dentro da empresa, diz com quem ele deve se relacionar e para que o trabalho dele serve.",
+    "Qual a diferença entre Salário e Remuneração?": 
+        "Salário é o valor fixo pago diretamente pelo empregador, enquanto a remuneração é a soma do salário com os benefícios e ganhos adicionais.",
+    "O que é uma Requisição de Pessoal?": 
+        "É um documento formal utilizado pelos gestores para solicitar ao departamento de Recursos Humanos a abertura de uma vaga de emprego na empresa.",
+    "Durante o tempo de um funcionário dentro de uma empresa, em quais momentos exames médicos podem e devem ser feitos pela organização?": 
+        "Periódico a cada 1 ano, para quem atua com riscos ocupacionais ou tem doenças crônicas ou a cada 2 anos para demais funcionários.",
+    "Para que serve a dinâmica em um processo seletivo?": 
+        "Serve para avaliar o comportamento do entrevistado, como ele se comunica e age.",
+    "Quais os tipos de recrutamento?": 
+        "Os tipos são interno, externo e misto.",
+    "O que é Recrutamento e Seleção?": 
+        "É o conjunto usado pelo departamento de Recursos Humanos para atrair, avaliar e contratar os profissionais mais adequados para preencher uma vaga na empresa.",
+    "Dê 4 exemplos de Canais de Comunicação dentro de uma empresa?": 
+        "Murais, reuniões, intranet e redes sociais internas."
+}
+
+SAUDACAO_OFICIAL = (
+    "Olá! Seja bem-vinda(o) ao assistente de RH da Verona: "
+    "o acessório indispensável para o seu dia a dia na empresa. Como posso ajudar?"
+)
+
+def normalizar_texto(texto: str) -> str:
+    texto = texto.lower().strip()
+    texto = unicodedata.normalize("NFD", texto)
+    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    texto = re.sub(r"[^\w\s]", "", texto)
+    return " ".join(texto.split())
+
+def consultar_ia_rh_verona(pergunta: str) -> str:
+    """Consulta o Gemini para dúvidas gerais baseadas na CLT, Gov.br e Sólides."""
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        return (
+            "Configure a variável de ambiente GEMINI_API_KEY para habilitar respostas "
+            "inteligentes baseadas na CLT, Governo Federal e Sólides."
+        )
+    client = genai.Client(api_key=api_key)
+    instrucao_sistema = (
+        "Você é o especialista sênior de Recursos Humanos da Verona, uma empresa tradicional "
+        "e sofisticada especializada na fabricação de sapatos e acessórios de couro. "
+        "Responda às dúvidas dos colaboradores de forma acolhedora, clara e profissional. "
+        "Baseie-se exclusivamente nas diretrizes da CLT (Consolidação das Leis do Trabalho), "
+        "nos portais oficiais do Governo Federal (gov.br / Ministério do Trabalho e Emprego) "
+        "e nas boas práticas de gestão de pessoas da Sólides. "
+        "IMPORTANTE: Entregue a resposta completa diretamente no texto, NUNCA envie links "
+        "externos ou URLs para o colaborador abrir em outra aba."
+    )
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=pergunta,
+        config=types.GenerateContentConfig(
+            system_instruction=instrucao_sistema,
+            temperature=0.3
+        )
+    )
+    return response.text
+
+def processar_mensagem(mensagem: str) -> str:
+    norm = normalizar_texto(mensagem)
+    saudacoes = {"ola", "oi", "bom dia", "boa tarde", "boa noite", "eai", "hello"}
+    if norm in saudacoes or any(norm.startswith(s + " ") for s in saudacoes):
+        return SAUDACAO_OFICIAL
+
+    # Busca na base pré-pronta (exata ou por similaridade de palavras-chave)
+    for pergunta_faq, resposta_faq in FAQ_VERONA.items():
+        if normalizar_texto(pergunta_faq) == norm:
+            return resposta_faq
+
+    # Caso não esteja nas 15 perguntas, consulta a IA com diretrizes CLT / Gov.br / Sólides
+    return consultar_ia_rh_verona(mensagem)
+
+# ==============================================================================
+# INTERFACE DO USUÁRIO (STREAMLIT)
+# ==============================================================================
+st.markdown("""
+&lt;div class="verona-header"&gt;
+    &lt;h2 style="margin:0; color:#F7F2EB;"&gt;💼 Verona | Assistente de RH &nbsp;&lt;span style="font-size:0.8rem; color:#6EE7B7;"&gt;● Online&lt;/span&gt;&lt;/h2&gt;
+    &lt;p style="margin:4px 0 0 0; font-size:0.9rem; color:#EFE6D8;"&gt;Sapatos &amp; Acessórios em Couro • Atendimento ao Colaborador&lt;/p&gt;
+&lt;/div&gt;
+""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.subheader("📌 Perguntas Frequentes (FAQ)")
+    st.caption("Clique para testar uma pergunta:")
+    pergunta_selecionada = None
+    for idx, pergunta in enumerate(FAQ_VERONA.keys(), start=1):
+        if st.button(f"{idx}. {pergunta}", key=f"faq_{idx}", use_container_width=True):
+            pergunta_selecionada = pergunta
+
+if "mensagens" not in st.session_state:
+    st.session_state.mensagens = []
+
+for msg in st.session_state.mensagens:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+entrada_usuario = st.chat_input("Digite 'Olá' ou sua dúvida de Recursos Humanos...")
+prompt_final = pergunta_selecionada or entrada_usuario
+
+if prompt_final:
+    st.session_state.mensagens.append({"role": "user", "content": prompt_final})
+    with st.chat_message("user"):
+        st.markdown(prompt_final)
+
+    resposta = processar_mensagem(prompt_final)
+    st.session_state.mensagens.append({"role": "assistant", "content": resposta})
+    with st.chat_message("assistant"):
+        st.markdown(resposta)
+</code></pre>
+                </div>
+            </div>
+
+            <!-- Rodapé do Modal -->
+            <div class="px-5 py-3 bg-[#EFE6D8] border-t border-[#8C5A2B]/25 flex justify-end">
+                <button id="closePythonModalBtnBottom" class="px-4 py-2 rounded-xl leather-texture text-[#F7F2EB] text-xs sm:text-sm font-medium border border-[#C59B27]/50 cursor-pointer">
+                    Fechar Janela
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CAIXA DE MENSAGEM (TOAST) PARA FEEDBACK VISUAL SEM ALERT() -->
+    <div id="toastNotification" class="fixed bottom-20 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-[#2A180D] text-[#F7F2EB] text-xs font-medium shadow-lg border border-[#C59B27]/60 items-center gap-2">
+        <i class="fa-solid fa-circle-check text-[#D4AF37]"></i>
+        <span id="toastText">Ação concluída!</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BASE DE CONHECIMENTO OFICIAL DA VERONA (15 PERGUNTAS EXATAS)
+        // =========================================================================
+        const GREETING_RESPONSE = "Olá! Seja bem-vinda(o) ao assistente de RH da Verona: o acessório indispensável para o seu dia a dia na empresa. Como posso ajudar?";
+
+        const FAQ_DATABASE = [
+            {
+                id: 1,
+                question: "O que é um plano de carreira?",
+                answer: "É uma estrutura organizada que define os caminhos possíveis para o crescimento do colaborador dentro do setor ou da empresa.",
+                keywords: ["plano de carreira", "carreira", "crescimento", "caminhos possiveis"]
+            },
+            {
+                id: 2,
+                question: "Para que serve o Endomarketing?",
+                answer: "O endomarketing serve para conectar, engajar e alinhar os colaboradores com a cultura da empresa.",
+                keywords: ["endomarketing", "engajar", "marketing interno"]
+            },
+            {
+                id: 3,
+                question: "O que representa a Cultura Organizacional de uma empresa?",
+                answer: "Representa o DNA da empresa, moldando o ambiente de trabalho, decisões, valores, práticas e a inovação.",
+                keywords: ["cultura organizacional", "dna da empresa", "cultura"]
+            },
+            {
+                id: 4,
+                question: "O que caracteriza uma organização como empresa?",
+                answer: "Uma empresa é caracterizada pela atividade econômica-social organizada para produzir bens e serviços.",
+                keywords: ["caracteriza", "organizacao como empresa", "atividade economica-social", "bens e servicos"]
+            },
+            {
+                id: 5,
+                question: "Para que serve um Organograma?",
+                answer: "Serve para dar visibilidade à estrutura de uma empresa, mostrando como os setores se conectam.",
+                keywords: ["organograma", "estrutura de uma empresa", "setores se conectam"]
+            },
+            {
+                id: 6,
+                question: "O que são Missão, Visão e Valores?",
+                answer: "Missão: a razão de existir, explica o que a empresa faz hoje.\nVisão: onde ela quer chegar, descreve o objetivo e metas para alcançar nos próximos anos.\nValores: DNA da empresa, crenças, atitudes e padrões éticos.",
+                keywords: ["missao", "visao", "valores", "missao visao e valores"]
+            },
+            {
+                id: 7,
+                question: "O que são desenhos de cargo?",
+                answer: "Desenho de cargos é a descrição detalhada de tudo que envolve uma função dentro da empresa, o que o profissional faz, como faz e com que ferramentas faz.",
+                keywords: ["o que sao desenhos de cargo", "desenhos de cargo", "ferramentas faz", "descricao detalhada"]
+            },
+            {
+                id: 8,
+                question: "O que o Desenho de Cargo dirá para o funcionário?",
+                answer: "Descreve a função dele dentro da empresa, diz com quem ele deve se relacionar e para que o trabalho dele serve.",
+                keywords: ["dira para o funcionario", "desenho de cargo dira", "quem ele deve se relacionar", "para que o trabalho dele serve"]
+            },
+            {
+                id: 9,
+                question: "Qual a diferença entre Salário e Remuneração?",
+                answer: "Salário é o valor fixo pago diretamente pelo empregador, enquanto a remuneração é a soma do salário com os benefícios e ganhos adicionais.",
+                keywords: ["diferenca entre salario e remuneracao", "salario", "remuneracao"]
+            },
+            {
+                id: 10,
+                question: "O que é uma Requisição de Pessoal?",
+                answer: "É um documento formal utilizado pelos gestores para solicitar ao departamento de Recursos Humanos a abertura de uma vaga de emprego na empresa.",
+                keywords: ["requisicao de pessoal", "abertura de uma vaga", "solicitar ao departamento"]
+            },
+            {
+                id: 11,
+                question: "Durante o tempo de um funcionário dentro de uma empresa, em quais momentos exames médicos podem e devem ser feitos pela organização?",
+                answer: "Periódico a cada 1 ano, para quem atua com riscos ocupacionais ou tem doenças crônicas ou a cada 2 anos para demais funcionários.",
+                keywords: ["exames medicos", "exame", "periodico", "riscos ocupacionais", "doencas cronicas"]
+            },
+            {
+                id: 12,
+                question: "Para que serve a dinâmica em um processo seletivo?",
+                answer: "Serve para avaliar o comportamento do entrevistado, como ele se comunica e age.",
+                keywords: ["dinamica", "processo seletivo", "comportamento do entrevistado"]
+            },
+            {
+                id: 13,
+                question: "Quais os tipos de recrutamento?",
+                answer: "Os tipos são interno, externo e misto.",
+                keywords: ["tipos de recrutamento", "interno externo e misto"]
+            },
+            {
+                id: 14,
+                question: "O que é Recrutamento e Seleção?",
+                answer: "É o conjunto usado pelo departamento de Recursos Humanos para atrair, avaliar e contratar os profissionais mais adequados para preencher uma vaga na empresa.",
+                keywords: ["o que e recrutamento e selecao", "recrutamento e selecao", "atrair avaliar e contratar"]
+            },
+            {
+                id: 15,
+                question: "Dê 4 exemplos de Canais de Comunicação dentro de uma empresa?",
+                answer: "Murais, reuniões, intranet e redes sociais internas.",
+                keywords: ["canais de comunicacao", "4 exemplos", "murais", "intranet"]
+            }
+        ];
+
+        // =========================================================================
+        // 2. UTILITÁRIOS DE NORMALIZAÇÃO E MATCH INTELIGENTE
+        // =========================================================================
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+                .replace(/[^\w\s]/g, " ")        // Remove pontuação
+                .replace(/\s+/g, " ")            // Espaços extras
+                .trim();
+        }
+
+        // Verifica se é uma saudação ("olá", "oi", "bom dia", "boa tarde", "boa noite", "ola")
+        function isGreeting(input) {
+            const norm = normalizeText(input);
+            const greetings = ["ola", "oi", "bom dia", "boa tarde", "boa noite", "olaa", "oii", "hello", "hi"];
+            if (greetings.includes(norm)) return true;
+            // Caso a pessoa escreva "olá tudo bem" ou "oi rh"
+            return greetings.some(g => norm.startsWith(g + " ") && norm.split(" ").length <= 4);
+        }
+
+        // Busca correspondência exata ou por similaridade nas 15 perguntas pré-prontas
+        function findPredefinedAnswer(userQuery) {
+            const normQuery = normalizeText(userQuery);
+            if (!normQuery) return null;
+
+            // 1. Correspondência exata normalizada (também cobre "O caracteriza uma organização como empresa?")
+            for (const item of FAQ_DATABASE) {
+                const normFaq = normalizeText(item.question);
+                if (normQuery === normFaq || normQuery === normFaq.replace("o que ", "o ")) {
+                    return item.answer;
+                }
+            }
+
+            // 2. Correspondência por palavras-chave / similaridade de tokens
+            // Diferencia especificamente perguntas 7 vs 8 ("desenhos de cargo" vs "dira para o funcionario")
+            if (normQuery.includes("desenho") && normQuery.includes("cargo")) {
+                if (normQuery.includes("funcionario") || normQuery.includes("dira") || normQuery.includes("relacionar")) {
+                    return FAQ_DATABASE[7].answer; // Item 8
+                }
+                return FAQ_DATABASE[6].answer; // Item 7
+            }
+
+            // Diferencia especificamente perguntas 13 vs 14 ("tipos de recrutamento" vs "o que e recrutamento e selecao")
+            if (normQuery.includes("recrutamento")) {
+                if (normQuery.includes("tipo") || normQuery.includes("quais")) {
+                    return FAQ_DATABASE[12].answer; // Item 13
+                }
+                if (normQuery.includes("selecao") || normQuery.includes("o que e")) {
+                    return FAQ_DATABASE[13].answer; // Item 14
+                }
+            }
+
+            // Cálculo de sobreposição de palavras significativas
+            const stopWords = new Set(["o", "a", "os", "as", "que", "e", "de", "da", "do", "das", "dos", "para", "um", "uma", "em", "no", "na", "por", "com", "se", "como", "qual", "quais", "sao", "dentro", "empresa"]);
+            const queryTokens = normQuery.split(" ").filter(w => !stopWords.has(w) && w.length > 2);
+
+            if (queryTokens.length === 0) return null;
+
+            let bestMatch = null;
+            let bestScore = 0;
+
+            for (const item of FAQ_DATABASE) {
+                const faqTokens = normalizeText(item.question)
+                    .split(" ")
+                    .filter(w => !stopWords.has(w) && w.length > 2);
+
+                if (faqTokens.length === 0) continue;
+
+                let matches = 0;
+                for (const qt of queryTokens) {
+                    if (faqTokens.some(ft => ft === qt || (qt.length > 4 && ft.includes(qt)) || (ft.length > 4 && qt.includes(ft)))) {
+                        matches++;
+                    }
+                }
+
+                const precision = matches / queryTokens.length;
+                const recall = matches / faqTokens.length;
+                const f1Score = (precision + recall) > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+
+                if (f1Score > bestScore && f1Score >= 0.68) {
+                    bestScore = f1Score;
+                    bestMatch = item.answer;
+                }
+            }
+
+            return bestMatch;
+        }
+
+        // =========================================================================
+        // 3. CHAMADA À API DO GEMINI (CLT, GOVERNO FEDERAL E SÓLIDES)
+        // =========================================================================
+        async function fetchGeminiHRResponse(userQuestion) {
+            const apiKey = ""; // Fornecido automaticamente pelo ambiente em tempo de execução
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `Você é o Especialista Sênior de Recursos Humanos da Verona, uma empresa elegante e tradicional especializada na fabricação de sapatos e acessórios de couro legítimo.
+Atenda os colaboradores da Verona com cordialidade, clareza, empatia e rigor técnico.
+
+REGRAS OBRIGATÓRIAS DE RESPOSTA:
+1. Baseie suas respostas EXCLUSIVAMENTE nas diretrizes da CLT (Consolidação das Leis do Trabalho do Brasil), nas normas e informações oficiais dos portais do Governo Federal (gov.br / Ministério do Trabalho e Emprego) e nas melhores práticas e conteúdos de referência de Recursos Humanos da Sólides.
+2. Entregue a resposta completa, clara e bem estruturada diretamente dentro do balão do chat.
+3. PROIBIDO enviar links, URLs (como http://, https://, www., gov.br/, solid.es, etc.) ou pedir para o colaborador abrir outra aba ou site externo. Explique tudo no próprio texto.
+4. Use parágrafos curtos ou tópicos simples para facilitar a leitura no chat.
+5. Caso a pergunta não tenha relação com Recursos Humanos, trabalho, carreira ou legislação trabalhista, oriente gentilmente o colaborador que você é o assistente exclusivo de RH da Verona.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuestion }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.3,
+                    maxOutputTokens: 700
+                }
+            };
+
+            // Backoff exponencial para resiliência
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (rawText) {
+                        // Sanitização de segurança para garantir que nenhuma URL externa seja exibida
+                        const sanitizedText = rawText
+                            .replace(/https?:\/\/[^\s)]+/gi, "")
+                            .replace(/www\.[^\s)]+/gi, "");
+                        return sanitizedText.trim();
+                    }
+                    throw new Error("Resposta vazia do modelo.");
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        return "No momento não consegui consultar nossa base complementar da CLT, Governo Federal e Sólides. Por favor, tente novamente em instantes ou selecione uma das perguntas frequentes no menu lateral.";
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. GERENCIAMENTO DE INTERFACE E EVENTOS DO CHAT
+        // =========================================================================
+        const chatMessagesEl = document.getElementById("chatMessages");
+        const chatForm = document.getElementById("chatForm");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const faqListContainer = document.getElementById("faqListContainer");
+        const faqSearchInput = document.getElementById("faqSearchInput");
+
+        // Renderizar as 15 perguntas na barra lateral
+        function renderFaqList(filterText = "") {
+            const normFilter = normalizeText(filterText);
+            faqListContainer.innerHTML = "";
+
+            const filtered = FAQ_DATABASE.filter(item => 
+                normalizeText(item.question).includes(normFilter)
+            );
+
+            if (filtered.length === 0) {
+                faqListContainer.innerHTML = `
+                    <div class="text-center py-6 px-3 text-xs text-[#8C5A2B]">
+                        Nenhuma pergunta encontrada no filtro. Você pode digitá-la diretamente no chat!
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "w-full text-left p-3 rounded-xl bg-[#F7F2EB] hover:bg-[#3B2314] text-[#2A180D] hover:text-[#F7F2EB] border border-[#8C5A2B]/25 hover:border-[#C59B27] transition-all duration-200 shadow-2xs group flex items-start gap-2.5 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-[#EFE6D8] group-hover:bg-[#8C5A2B] text-[#3B2314] group-hover:text-[#F7F2EB] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 transition">
+                        ${item.id}
+                    </span>
+                    <span class="text-xs font-medium leading-snug">${item.question}</span>
+                `;
+                btn.addEventListener("click", () => {
+                    closeMobileSidebar();
+                    handleUserMessage(item.question);
+                });
+                faqListContainer.appendChild(btn);
+            });
+        }
+
+        // Formata quebras de linha e negrito básico de forma segura
+        function formatMessageHTML(text) {
+            const escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            return escaped
+                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\n/g, "<br>");
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        }
+
+        // Adiciona balão de mensagem na tela
+        function appendMessage(sender, text, badgeLabel = null) {
+            const wrapper = document.createElement("div");
+            wrapper.className = `max-w-3xl mx-auto flex ${sender === "user" ? "justify-end" : "justify-start"} message-anim`;
+
+            if (sender === "user") {
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] sm:max-w-[75%] flex flex-col items-end">
+                        <div class="leather-texture text-[#F7F2EB] px-4 py-3 rounded-2xl rounded-tr-xs shadow-md border border-[#C59B27]/40 text-sm leading-relaxed">
+                            ${formatMessageHTML(text)}
+                        </div>
+                        <span class="text-[10px] text-[#8C5A2B] mt-1 mr-1">Você • ${getCurrentTime()}</span>
+                    </div>
+                `;
+            } else {
+                const badgeHTML = badgeLabel 
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#8C5A2B]/15 text-[#52321E] border border-[#8C5A2B]/25 mb-1.5">${badgeLabel}</span>` 
+                    : "";
+
+                wrapper.innerHTML = `
+                    <div class="max-w-[90%] sm:max-w-[80%] flex items-start gap-2.5">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl leather-texture flex items-center justify-center shrink-0 mt-0.5 shadow-sm border border-[#C59B27]/60">
+                            <i class="fa-solid fa-user-tie text-[#D4AF37] text-xs sm:text-sm"></i>
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="bg-[#EFE6D8] text-[#2A180D] px-4 py-3.5 rounded-2xl rounded-tl-xs shadow-sm leather-stitch-card text-sm leading-relaxed">
+                                ${badgeHTML}
+                                <div>${formatMessageHTML(text)}</div>
+                            </div>
+                            <span class="text-[10px] text-[#8C5A2B] mt-1 ml-1">Assistente RH Verona • ${getCurrentTime()}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatMessagesEl.appendChild(wrapper);
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+
+        // Indicador de digitação
+        function showTypingIndicator() {
+            const id = "typing-" + Date.now();
+            const wrapper = document.createElement("div");
+            wrapper.id = id;
+            wrapper.className = "max-w-3xl mx-auto flex justify-start message-anim";
+            wrapper.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-xl leather-texture flex items-center justify-center shrink-0 border border-[#C59B27]/60">
+                        <i class="fa-solid fa-user-tie text-[#D4AF37] text-xs"></i>
+                    </div>
+                    <div class="bg-[#EFE6D8] px-4 py-3 rounded-2xl rounded-tl-xs leather-stitch-card flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#8C5A2B] typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#8C5A2B] typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#8C5A2B] typing-dot"></span>
+                        <span class="text-xs text-[#52321E] ml-1.5">Consultando diretrizes de RH...</span>
+                    </div>
+                </div>
+            `;
+            chatMessagesEl.appendChild(wrapper);
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // Fluxo principal de resposta do chatbot
+        let isProcessing = false;
+
+        async function handleUserMessage(rawText) {
+            const text = rawText.trim();
+            if (!text || isProcessing) return;
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            sendBtn.classList.add("opacity-60");
+
+            // 1. Exibe mensagem do colaborador
+            appendMessage("user", text);
+
+            // 2. Regra 1: Saudação exata
+            if (isGreeting(text)) {
+                setTimeout(() => {
+                    appendMessage("bot", GREETING_RESPONSE, "Boas-vindas Verona");
+                    isProcessing = false;
+                    sendBtn.disabled = false;
+                    sendBtn.classList.remove("opacity-60");
+                }, 280);
+                return;
+            }
+
+            // 3. Regra 2: Base de Conhecimento Pré-Pronta (15 perguntas)
+            const faqAnswer = findPredefinedAnswer(text);
+            if (faqAnswer) {
+                setTimeout(() => {
+                    appendMessage("bot", faqAnswer, "Manual Oficial de RH • Verona");
+                    isProcessing = false;
+                    sendBtn.disabled = false;
+                    sendBtn.classList.remove("opacity-60");
+                }, 320);
+                return;
+            }
+
+            // 4. Regra 3: Novas perguntas via IA (CLT, Governo Federal e Sólides)
+            const typingId = showTypingIndicator();
+            const aiResponse = await fetchGeminiHRResponse(text);
+            removeTypingIndicator(typingId);
+            appendMessage("bot", aiResponse, "Base Trabalhista: CLT • Gov.br • Sólides");
+
+            isProcessing = false;
+            sendBtn.disabled = false;
+            sendBtn.classList.remove("opacity-60");
+        }
+
+        // Eventos do Formulário e Textarea
+        chatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const val = userInput.value;
+            userInput.value = "";
+            userInput.style.height = "auto";
+            handleUserMessage(val);
+        });
+
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event("submit"));
+            }
+        });
+
+        userInput.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height = Math.min(this.scrollHeight, 128) + "px";
+        });
+
+        // Botão rápido "Dizer Olá"
+        document.getElementById("quickHelloBtn").addEventListener("click", () => {
+            handleUserMessage("Olá");
+        });
+
+        // Reiniciar Chat
+        document.getElementById("clearChatBtn").addEventListener("click", () => {
+            const firstChild = chatMessagesEl.firstElementChild;
+            chatMessagesEl.innerHTML = "";
+            if (firstChild) chatMessagesEl.appendChild(firstChild);
+            showToast("Conversa reiniciada com sucesso.");
+        });
+
+        // Filtro da FAQ
+        faqSearchInput.addEventListener("input", (e) => {
+            renderFaqList(e.target.value);
+        });
+
+        // =========================================================================
+        // 5. SIDEBAR MOBILE & MODAL PYTHON/CANVA
+        // =========================================================================
+        const faqSidebar = document.getElementById("faqSidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+        function openMobileSidebar() {
+            faqSidebar.classList.remove("-translate-x-full");
+            sidebarOverlay.classList.remove("hidden");
+        }
+
+        function closeMobileSidebar() {
+            faqSidebar.classList.add("-translate-x-full");
+            sidebarOverlay.classList.add("hidden");
+        }
+
+        document.getElementById("toggleSidebarBtn").addEventListener("click", openMobileSidebar);
+        document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
+        sidebarOverlay.addEventListener("click", closeMobileSidebar);
+
+        // Modal Python
+        const pythonModal = document.getElementById("pythonModal");
+        const openPythonModalBtn = document.getElementById("openPythonModalBtn");
+        const closePythonModalBtn = document.getElementById("closePythonModalBtn");
+        const closePythonModalBtnBottom = document.getElementById("closePythonModalBtnBottom");
+
+        openPythonModalBtn.addEventListener("click", () => {
+            pythonModal.classList.remove("hidden");
+            pythonModal.classList.add("flex");
+        });
+
+        function closePythonModal() {
+            pythonModal.classList.add("hidden");
+            pythonModal.classList.remove("flex");
+        }
+
+        closePythonModalBtn.addEventListener("click", closePythonModal);
+        closePythonModalBtnBottom.addEventListener("click", closePythonModal);
+        pythonModal.addEventListener("click", (e) => {
+            if (e.target === pythonModal) closePythonModal();
+        });
+
+        // Copiar Código Python (usando fallback compatível com iframe)
+        document.getElementById("copyPythonBtn").addEventListener("click", () => {
+            const codeText = document.getElementById("pythonCodeBlock").innerText;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand("copy");
+                const btnText = document.getElementById("copyBtnText");
+                btnText.textContent = "Copiado!";
+                showToast("Código Python copiado para a área de transferência!");
+                setTimeout(() => { btnText.textContent = "Copiar Código"; }, 2500);
+            } catch (err) {
+                showToast("Não foi possível copiar automaticamente.");
+            }
+            document.body.removeChild(tempTextArea);
+        });
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById("toastNotification");
+            const toastText = document.getElementById("toastText");
+            toastText.textContent = message;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3000);
+        }
+
+        // Inicialização
+        renderFaqList();
+    </script>
+</body>
+</html>
